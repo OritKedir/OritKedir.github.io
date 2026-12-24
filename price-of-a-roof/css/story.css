@@ -1,0 +1,168 @@
+/* =========================================================
+   story.css: sticky scrolling and the windows          (Manuel)
+   1. Scrolly layout (used by #windows, #trend, #severity, #age)
+   2. Steps   3. The buildings and their windows
+   4. Guess slider and note   5. Mobile   6. Reduced motion
+   Colours come from base.css: --c-with, --c-without, --c-guess.
+   ========================================================= */
+
+/* ---------- 1. Scrolly layout: graphic sticks, steps scroll past ---------- */
+.scrolly {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+.scrolly > .graphic {
+  position: sticky;
+  top: 0;
+  height: 100svh;                  /* the graphic fills the screen while the steps scroll */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.scrolly .chart-box { width: 100%; min-height: 60svh; }   /* Orit's Plotly charts go here */
+
+/* ---------- 2. Steps: each step is a text card, with space between cards ---------- */
+.scrolly > .steps { padding: 25svh 0 35svh; }   /* first card starts mid-screen, last one can reach the middle */
+.step {
+  position: relative;
+  margin: 0 0 35svh;
+  padding: 1.4rem 1.5rem 1.25rem;
+  background: var(--paper);
+  opacity: .4;
+  transition: opacity .4s ease;
+}
+.step::before {                    /* each card is a small house: a roof on top, like the towers */
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  bottom: calc(100% - 1px);
+  height: 1.6rem;
+  background: var(--paper);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.step:last-child { margin-bottom: 0; }
+.step.is-active { opacity: 1; }
+.step::before { transition: background-color .4s ease; }
+.step.is-active::before { background: var(--step, var(--paper)); }
+.step > * { margin: 0 0 .75em; }
+.step > :last-child { margin-bottom: 0; }
+.step h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+
+/* ---------- 3. The buildings ---------- */
+#building {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  width: 100%;
+}
+.house {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 26rem);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.house--next {                     /* the building next door: out of the layout until step 3 */
+  position: absolute;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(1.5rem);
+}
+#windows[data-step="3"] .house--next { position: static; visibility: visible; opacity: 1; transform: none; }
+#windows[data-step="3"] .house { width: min(48%, 22rem); }
+
+.facade {
+  position: relative;
+  width: 100%;
+  padding: clamp(.8rem, 2vw, 1.4rem);
+  background: var(--flag-charcoal);
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(3px, .6vw, 7px);
+}
+.facade::before {                  /* pitched roof, same trick as the towers in base.css */
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  bottom: calc(100% - 1px);
+  height: clamp(1.5rem, 4vw, 3rem);
+  background: inherit;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.house--next .facade { background: #6e6e6e; }
+
+.win {
+  aspect-ratio: 3 / 4;
+  background: rgba(0, 0, 0, .3);
+  border-radius: 1px;
+  transition: background-color .45s ease, box-shadow .45s ease, outline-color .45s ease;
+  transition-delay: var(--d, 0s);  /* windows.js staggers them a little */
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+.win.is-lit   { background: #fffbea; }                              /* step 0: a living building */
+.win.is-guess { background: var(--c-guess); }                       /* the reader's guess */
+.win.is-with  { background: var(--c-with); box-shadow: 0 0 10px rgba(207, 114, 128, .6); }
+.win.is-without { background: var(--c-without); box-shadow: 0 0 8px rgba(255, 255, 255, .35); }
+.win.was-guess { outline-color: var(--c-guess); }                   /* after the reveal the guess stays as an outline */
+
+.house-label {
+  margin: .7rem 0 0;
+  font-size: .95rem;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.house-label strong { font-family: var(--font-display); font-size: 1.6rem; color: var(--ink); display: block; line-height: 1.1; }
+.house--with .house-label strong { color: var(--red-text); }
+
+/* ---------- 4. Guess slider and note ---------- */
+.step label { display: block; font-weight: 700; }
+#guess-output { font-family: var(--font-display); font-size: 1.6rem; color: var(--ink); }
+#guess {
+  width: 100%;
+  margin-top: .5rem;
+  accent-color: var(--c-guess);
+  height: 2rem;
+  cursor: pointer;
+}
+#building-note {
+  min-height: 3em;                 /* no jump when the text changes */
+  max-width: 32rem;
+  margin: 1.25rem auto 0;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.key { display: inline-block; width: .8em; height: .8em; margin-right: .25em; border-radius: 2px; vertical-align: -.05em; }
+.key--guess { background: var(--c-guess); }
+.key--with { background: var(--c-with); }
+.key--without { background: var(--c-without); }
+
+/* ---------- 5. Mobile: graphic fixed in the top part, cards scroll in the bottom part ---------- */
+@media (max-width: 900px) {
+  .scrolly { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .scrolly > .graphic {
+    height: 60svh;
+    justify-content: flex-start;
+    padding-top: 1.5rem;
+    z-index: 2;
+    background: var(--ground);     /* cards slide under the graphic, never over it */
+  }
+  .scrolly .chart-box { min-height: 50svh; }
+  .scrolly > .steps { padding: 10svh 0 25svh; }
+  .step { margin-bottom: 20svh; opacity: 1; }
+  .facade { max-width: 14rem; margin-inline: auto; }
+  #building-note { margin-top: .75rem; font-size: .95rem; }
+  #windows[data-step="3"] .house { width: 48%; }
+}
+
+/* ---------- 6. Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .step, .house, .win { transition: none; }
+}
