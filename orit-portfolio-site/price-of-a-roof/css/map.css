@@ -1,0 +1,21 @@
+/* =========================================================
+   map.css: the Tableau map                               (Ben)
+   ========================================================= */
+.map-figure { max-width: 74rem; margin: 2.4rem auto 0; }
+.map-frame {
+  position: relative;
+  height: clamp(640px, 80vh, 760px);   /* the Tableau dashboard is 640 to 760 px tall */
+  border-radius: 14px;
+  overflow: hidden;
+  background: #e3e7e8;             /* the colour of the Mapbox sea, shown while the map loads */
+}
+.map-frame tableau-viz { display: block; width: 100%; height: 100%; }
+
+/* shown only if the Tableau link is missing */
+.map-fallback { position: absolute; inset: 0; display: grid; place-content: center; padding: 2rem; text-align: center; color: var(--ink-soft); }
+.map-fallback[hidden] { display: none; }
+.map-fallback p { margin: 0 0 .4rem; }
+
+@media (max-width: 600px) {
+  .map-frame { height: 70vh; border-radius: 10px; }
+}

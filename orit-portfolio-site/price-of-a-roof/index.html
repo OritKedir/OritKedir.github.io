@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Price of a Roof</title>
+  <meta name="description" content="In the EU, are people with disabilities more likely to spend over 40% of their income on housing? An explorable data story on Eurostat data.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap">
+
+  <link rel="stylesheet" href="css/base.css">     <!-- Alessandro: colours, fonts, layout, opening, intro, conclusion -->
+  <link rel="stylesheet" href="css/calendar.css"> <!-- Alessandro: the month calendar, step 1 -->
+  <link rel="stylesheet" href="css/story.css">    <!-- Manuel: sticky scrolling, the 100 windows -->
+  <link rel="stylesheet" href="css/charts.css">   <!-- Orit: the Python charts -->
+  <link rel="stylesheet" href="css/map.css">      <!-- Ben: the Tableau map -->
+
+  <!-- Plotly draws the charts made in Python (same version as the Python package) -->
+  <script src="js/vendor/plotly-4.1.1.min.js"></script>
+  <!-- Tableau's embedding library shows the map from Tableau Public -->
+  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</head>
+<body>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+  <!-- ===================================================================
+       OPENING: title, central question, five towers          (Alessandro)
+       =================================================================== -->
+  <header id="title" class="hero">
+    <h1>The Price of a Roof</h1>
+    <p class="lead">Rent is the first bill of every month. When housing takes more than 40% of what a household earns, Eurostat calls it a housing cost overburden.</p>
+    <p class="question"><span>Our question</span>In the EU, are people with disabilities more likely to live past that 40% line?</p>
+    <p class="byline">A data story by Alessandro, Manuel, Orit and Ben</p>
+
+    <!-- five towers in the colours of the Disability Pride Flag; hero.js adds the windows -->
+    <div class="skyline" aria-hidden="true">
+      <div class="tower" style="--h: 62%; --w: 15%; --c: var(--flag-red);"   data-cols="5" data-rows="9"></div>
+      <div class="tower" style="--h: 86%; --w: 19%; --c: var(--flag-gold);"  data-cols="6" data-rows="13"></div>
+      <div class="tower" style="--h: 48%; --w: 16%; --c: var(--flag-pale);"  data-cols="5" data-rows="7"></div>
+      <div class="tower" style="--h: 74%; --w: 18%; --c: var(--flag-blue);"  data-cols="6" data-rows="11"></div>
+      <div class="tower" style="--h: 56%; --w: 15%; --c: var(--flag-green);" data-cols="5" data-rows="8"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================
+         INTRO: the rule, and the four steps                  (Alessandro)
+         =================================================================== -->
+    <section id="intro" class="text-section">
+      <h2 class="entry-term">housing cost overburden</h2>
+      <p class="entry-say"><span>/ˈhaʊzɪŋ kɒst ˌəʊvəˈbɜːdn/</span> <em>noun, as measured by Eurostat</em></p>
+      <ol class="entry-senses">
+        <li>Living in a household where housing costs take <strong>more than 40% of disposable income</strong>, after any housing allowance.</li>
+        <li>Housing costs are more than the rent: they include mortgage interest, electricity, gas, heating, water and repairs.</li>
+      </ol>
+      <p class="entry-usage">“Past the 40% line, what is left is often not enough for food, transport or care.”</p>
+
+      <p class="path-intro">We follow that line across Europe, in four steps.</p>
+      <ol class="path">
+        <li><a href="#feel"><b>Feel the line</b><span>What does 40% of a month look like?</span></a></li>
+        <li><a href="#who"><b>Who crosses it</b><span>Guess how many in 100, then severity, sex and age</span></a></li>
+        <li><a href="#where"><b>Where</b><span>In which countries is it crossed most often?</span></a></li>
+        <li><a href="#since"><b>Since when</b><span>Is the gap closing?</span></a></li>
+      </ol>
+    </section>
+
+    <!-- ===================================================================
+         STEP 1: two neighbours, one calendar each           (Alessandro)
+         js/calendar.js draws the months and reads the sliders
+         =================================================================== -->
+    <section id="feel" class="chapter" style="--step: var(--flag-red);">
+      <div class="chapter-head">
+        <p class="step-q"><span class="step-n">1</span>What does 40% of a month look like?</p>
+        <h2>Same building, same rent. A&nbsp;different&nbsp;month.</h2>
+        <p>As the sociologist Matthew Desmond puts it, the rent eats first: it is paid before food, transport or anything else. Jonas and Ana are neighbours and their flats cost the same.</p>
+        <p>Picture each month as 30 days of income. The first days pay the rent. Eurostat's 40% line falls on the <strong>12th</strong>.</p>
+      </div>
+
+      <div class="neighbours">
+        <div class="person">
+          <h3>Jonas</h3>
+          <p class="who">Takes home <span data-out="jonas">1,800 €</span> a month</p>
+          <div class="cal" id="cal-jonas" aria-hidden="true"></div>
+          <p class="result" id="result-jonas" aria-live="polite"></p>
+        </div>
+        <div class="person">
+          <h3>Ana</h3>
+          <p class="who">Has a disability, takes home <span data-out="ana">1,400 €</span> a month</p>
+          <div class="cal" id="cal-ana" aria-hidden="true"></div>
+          <p class="result" id="result-ana" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label class="control">
+          <span class="control-top">Rent and bills <output data-out="rent">600 €</output></span>
+          <input type="range" id="rent" min="300" max="1200" step="10" value="600">
+        </label>
+        <label class="control">
+          <span class="control-top">Jonas's income <output data-out="jonas">1,800 €</output></span>
+          <input type="range" id="jonas" min="600" max="3000" step="50" value="1800">
+        </label>
+        <label class="control">
+          <span class="control-top">Ana's income <output data-out="ana">1,400 €</output></span>
+          <input type="range" id="ana" min="600" max="3000" step="50" value="1400">
+        </label>
+      </div>
+      <div class="legend">
+        <span><i class="cal-key cal-key-rent"></i>Days that pay the rent</span>
+        <span><i class="cal-key cal-key-over"></i>Past the 40% line</span>
+      </div>
+      <p class="try">Try it: lower Ana's income or raise the rent, and see on which day her month crosses the line.</p>
+      <p class="small-note">Jonas and Ana are an illustrative household. We gave Ana a lower income because people with a disability face more barriers in the labour market: in the EU about 51% of them have a job, against 75% of people without (European Disability Forum, 2023). Every rate from here on is Eurostat data.</p>
+    </section>
+
+    <!-- ===================================================================
+         STEP 2: how many in 100, then severity, sex and age
+         the 100 windows (Manuel), then the Python charts (Orit)
+         =================================================================== -->
+    <section id="who" class="chapter" style="--step: var(--flag-gold);">
+      <div class="chapter-head">
+        <p class="step-q"><span class="step-n">2</span>How many cross the line, and who?</p>
+        <h2>Ana is not an exception</h2>
+        <p>Ana is one person. Here are a hundred.</p>
+      </div>
+    </section>
+
+    <!-- WINDOWS: 100 windows, guess, reveal                   (Manuel)
+         Sticky graphic on one side, text steps scrolling past.
+         windows.js listens to the .step elements (data-step). -->
+    <section id="windows" class="scrolly" aria-label="One hundred windows" style="--step: var(--flag-gold);">
+      <div class="graphic">
+        <div id="building"></div>                 <!-- windows.js draws the 100 windows here -->
+        <p id="building-note" class="note"></p>
+      </div>
+
+      <div class="steps">
+        <div class="step" data-step="0">
+          <p>Each window in this building is one person with a disability in the EU. Ana lives behind one of them.</p>
+        </div>
+        <div class="step" data-step="1">
+          <p>How many of the 100 spend <strong>more than 40% of their income</strong> on housing? Make your guess.</p>
+          <label for="guess">Your guess: <output id="guess-output">20</output> in 100</label>
+          <input type="range" id="guess" min="0" max="50" value="20">
+        </div>
+        <div class="step" data-step="2">
+          <p id="reveal-text">The answer: about 10 in 100.</p>
+        </div>
+        <div class="step" data-step="3">
+          <p>Next door live 100 people <strong>without</strong> a disability. There, about 8 windows light up: 1 in 13, against 1 in 10.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEVERITY AND SEX: the chart stays, the text scrolls          (Orit)
+         charts.js shows the three levels one after the other -->
+    <section id="severity" class="scrolly chart-scrolly" aria-label="Severity and sex" style="--step: var(--flag-gold);">
+      <figure class="graphic">
+        <div class="chart-box" data-chart="severity" role="img" aria-label="Bar chart: share of women and men past the 40% line, for no, some and severe limitation"></div>
+        <figcaption>EU27, aged 16 and over, 2024. Drag the slider to change the year.</figcaption>
+      </figure>
+      <div class="steps">
+        <div class="step" data-step="0"><p>Not everyone with a disability lives the same way. Start with people with <strong>no limitation</strong>: 8.0% of women and 7.5% of men are past the line.</p></div>
+        <div class="step" data-step="1"><p>With <strong>some limitation</strong>: 10.5% of women and 8.8% of men.</p></div>
+        <div class="step" data-step="2"><p>With a <strong>severe limitation</strong>: <strong data-count="13.2">13.2</strong>% of women, about 1 in 8, and 10.4% of men. The heavier the limitation, the heavier the rent, and women more than men.</p></div>
+        <div class="step" data-step="3"><p>Drag the year slider under the chart. In every year since 2010 the order is the same: severe above some, some above none.</p></div>
+      </div>
+    </section>
+
+    <!-- AGE: the chart stays, the text scrolls                         (Orit) -->
+    <section id="age" class="scrolly chart-scrolly" aria-label="Age" style="--step: var(--flag-gold);">
+      <figure class="graphic">
+        <div class="chart-box" data-chart="age" role="img" aria-label="Bar chart: share past the 40% line by age group, with and without a disability"></div>
+        <figcaption>EU27, women and men together, 2024.</figcaption>
+      </figure>
+      <div class="steps">
+        <div class="step" data-step="0"><p>And by age? In grey, people <strong>without</strong> a disability. The young are the most often past the line.</p></div>
+        <div class="step" data-step="1"><p>In pink, people <strong>with</strong> a disability: higher than the grey bar in every age group.</p></div>
+        <div class="step" data-step="2"><p>The gap grows through working life and shrinks again after 65, at retirement age.</p><p data-chart-note="age"></p></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         STEP 3: the map, made in Tableau                            (Ben)
+         js/map.js loads the Tableau Public link
+         =================================================================== -->
+    <section id="where" class="chapter" style="--step: var(--flag-blue);">
+      <div class="chapter-head">
+        <p class="step-q"><span class="step-n">3</span>In which countries is the line crossed most often?</p>
+        <h2>From 1 in 50 to 1 in 3</h2>
+        <p>Where you live changes the odds. In Greece about <strong>1 in 3</strong> people with a disability are past the line, and in Denmark more than 1 in 5. In Cyprus and Ireland, fewer than 1 in 20.</p>
+      </div>
+      <figure class="map-figure">
+        <div class="map-frame">
+          <tableau-viz id="tableau-map" toolbar="hidden" hide-tabs></tableau-viz>
+          <div class="map-fallback" id="map-fallback" hidden>
+            <p><b>The map loads from Tableau Public.</b></p>
+            <p>Paste the link of the published map in <code>website/js/map.js</code>.</p>
+          </div>
+        </div>
+        <figcaption>Hover or tap a country to see its rate. Use the menus above the map to change the level of disability, sex, age group and year. Eurostat, hlth_dhc060. Made in Tableau. <a href="https://public.tableau.com/app/profile/alessandro.vittiglio/viz/HousingOverburdenMap_17965956093120/MapDash">Open the map on Tableau Public</a>.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ===================================================================
+         STEP 4: the trend                                          (Orit)
+         charts/trend.py makes website/charts/trend.js
+         =================================================================== -->
+    <section id="since" class="chapter" style="--step: var(--flag-green);">
+      <div class="chapter-head">
+        <p class="step-q"><span class="step-n">4</span>Is the gap closing?</p>
+        <h2>Housing got lighter for everyone. Less so with a disability.</h2>
+        <p>Sixteen years of data, from 2010 to 2025. Scroll, and the chart builds up one line at a time.</p>
+      </div>
+    </section>
+
+    <!-- TREND: the chart stays, the text scrolls                       (Orit) -->
+    <section id="trend" class="scrolly chart-scrolly" aria-label="Trend" style="--step: var(--flag-green);">
+      <figure class="graphic">
+        <div class="chart-box" data-chart="trend" role="img" aria-label="Line chart, 2010 to 2025: share past the 40% line with and without a disability"></div>
+        <figcaption>EU27, aged 16 and over. Eurostat flags the EU values for 2010 to 2018 as estimates. Country values come from smaller samples and jump more from year to year; missing years are left empty.</figcaption>
+      </figure>
+      <div class="steps">
+        <div class="step" data-step="0"><p>In grey, people <strong>without</strong> a disability: from 10.9% past the line in 2014 to 7.2% in 2025.</p></div>
+        <div class="step" data-step="1"><p>In pink, people <strong>with</strong> a disability: from 13.3% to 9.9%. Both fell. The pink band between the lines is the gap.</p></div>
+        <div class="step" data-step="2"><p>But the grey line fell faster. Since 2022 the gap has been the widest in the series: 2.8 points in 2023.</p></div>
+        <div class="step" data-step="3"><p>Put another way: in 2014 people with a disability were <strong><span data-count="1.2">1.2</span> times</strong> as likely to be past the line. In 2025, <strong><span data-count="1.4">1.4</span> times</strong>.</p></div>
+        <div class="step" data-step="4"><p>Now compare with <strong>your country</strong>: pick it in the menu above the chart. Its line appears next to the EU average, and the sentence on top gives the latest numbers.</p></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         CONCLUSION: the five answers                 (Alessandro + everyone)
+         =================================================================== -->
+    <section id="conclusion" class="text-section">
+      <h2>Four questions, four answers</h2>
+      <ol class="answers">
+        <li><p class="q">What does 40% of a month look like?</p><p class="a">Twelve days of every month's income, before anything else is paid.</p></li>
+        <li><p class="q">How many cross the line, and who?</p><p class="a">1 in 10 people with a disability, against 1 in 13 without. Women with a severe limitation most of all: about 1 in 8.</p></li>
+        <li><p class="q">Where?</p><p class="a">It depends on the country, from about 1 in 50 in Cyprus to 1 in 3 in Greece.</p></li>
+        <li><p class="q">Is the gap closing?</p><p class="a">No. Housing got lighter for everyone, but since 2022 the gap has been the widest in the series.</p></li>
+      </ol>
+      <p class="final">So, are people with disabilities in the EU more likely to live past the 40% line? <strong>Yes</strong>, in every year since 2010, and since 2022 the gap has been the widest in the series.</p>
+      <p class="limit">One limit to keep in mind: the 40% line compares housing with income, but it does not count the extra costs of a disability, such as care, equipment or transport. In France these are estimated at about a third of disposable income (INSEE, 2024), so the real burden is likely heavier than the official numbers show.</p>
+    </section>
+  </main>
+
+  <!-- ===================================================================
+       FOOTER: data, method, limits, sources                  (Alessandro)
+       =================================================================== -->
+  <footer id="notes">
+    <div>
+      <h3>Data</h3>
+      <p>Eurostat, EU-SILC: <a href="https://ec.europa.eu/eurostat/databrowser/view/hlth_dhc060/default/table">Housing cost overburden rate by level of activity limitation, sex and age (hlth_dhc060)</a>. EU27 for the charts, the 27 countries for the map.</p>
+    </div>
+    <div>
+      <h3>Method</h3>
+      <p>"With a disability" means some or severe activity limitation. <code>data_prep.py</code> keeps percentages, leaves missing values as gaps and writes the tables for the Python charts and the Tableau map.</p>
+    </div>
+    <div>
+      <h3>Limits</h3>
+      <p>Disability is self-reported (Global Activity Limitation Indicator), so comparisons between countries are indicative. EU values for 2010 to 2018 are Eurostat estimates. Jonas and Ana are illustrative. The extra cost of disability (about a third of income) is a French estimate.</p>
+    </div>
+    <div>
+      <h3>Other sources</h3>
+      <p>M. Desmond, <em>Evicted</em> (2016). INSEE, <em>Economie et Statistique</em> 542 (2024). European Disability Forum, employment report (2023).</p>
+    </div>
+    <p class="notes-end">Made by Alessandro, Manuel, Orit and Ben for the Data Visualisation course, 2026. The colours of the opening come from the Disability Pride Flag, designed by Ann Magill.</p>
+  </footer>
+
+  <!-- the charts made in Python (python charts/<name>.py writes these files) -->
+  <script src="charts/severity.js"></script>
+  <script src="charts/age.js"></script>
+  <script src="charts/trend.js"></script>
+
+  <script src="js/hero.js"></script>       <!-- Alessandro -->
+  <script src="js/page.js"></script>       <!-- Alessandro -->
+  <script src="js/calendar.js"></script>   <!-- Alessandro -->
+  <script src="js/windows.js"></script>    <!-- Manuel -->
+  <script src="js/charts.js"></script>     <!-- Orit -->
+  <script src="js/map.js"></script>        <!-- Ben -->
+</body>
+</html>

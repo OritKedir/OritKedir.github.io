@@ -1,0 +1,37 @@
+/* =========================================================
+   charts.css: where the Python charts sit in the page    (Orit)
+   ========================================================= */
+.figure { max-width: var(--wide); margin: 2.4rem auto 0; }
+.chart-box { width: 100%; height: 470px; }
+.chart-box.chart-tall { height: 540px; }
+.figure figcaption, .map-figure figcaption {
+  max-width: var(--measure); margin: .8rem 0 0;
+  font-size: .9rem; line-height: 1.5; color: var(--ink-soft);
+}
+
+/* the sentence written by charts/age.py from the data */
+.chart-note { font-size: 1.15rem; }
+.chart-note:empty { display: none; }
+
+/* if a chart file has not been made yet, say how to make it */
+.chart-box.is-missing {
+  display: grid; place-items: center; height: auto !important; min-height: 220px; padding: 2rem;
+  border: 2px dashed var(--line); border-radius: 12px; text-align: center; color: var(--ink-soft);
+}
+
+/* Plotly's own buttons and slider, in the page fonts */
+.chart-box .updatemenu-item-text, .chart-box .slider-label { font-family: var(--font-body) !important; }
+
+@media (max-width: 600px) {
+  .chart-box { height: 400px; }
+  .chart-box.chart-tall { height: 470px; }
+}
+
+/* charts inside a scrolling section: the chart stays on screen while the text cards pass */
+.chart-scrolly .graphic { margin: 0; }
+.chart-scrolly .chart-box { height: min(62svh, 520px); min-height: 0; }
+.chart-scrolly figcaption { width: 100%; max-width: none; margin-top: .4rem; font-size: .9rem; line-height: 1.5; color: var(--ink-soft); }
+@media (max-width: 900px) {
+  .chart-scrolly .chart-box { height: 46svh; }
+  #trend .chart-box { height: 56svh; }
+}
